@@ -2,10 +2,15 @@ package com.team8.backend.domain.auction.entity;
 
 import com.team8.backend.domain.user.entity.User;
 import jakarta.persistence.*;
+import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "auction")
+@Getter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class Auction {
 
     @Id
@@ -40,7 +45,7 @@ public class Auction {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private AuctionStatus status;
+    private AuctionStatus status; // ONGOING, WON, UNSOLD, CANCELED
 
     @Column(name = "started_at", nullable = false)
     private LocalDateTime startedAt;
@@ -49,50 +54,55 @@ public class Auction {
     private LocalDateTime endedAt;
 
     @Version
-    @Column(nullable = false)
-    private Long version;
+    @Builder.Default // 💡 빌더 사용 시에도 0L로 초기화해줍니다.
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    protected Auction() {}
-
-    public Auction(User seller, String title, String imageUrl, String description,
-                   Long startPrice, Integer bidUnit, LocalDateTime startedAt, LocalDateTime endedAt) {
-        this.seller = seller;
-        this.title = title;
-        this.imageUrl = imageUrl;
-        this.description = description;
-        this.startPrice = startPrice;
-        this.currentPrice = startPrice;
-        this.bidUnit = bidUnit;
-        this.status = AuctionStatus.ONGOING;
-        this.startedAt = startedAt;
-        this.endedAt = endedAt;
-    }
-
-    public Long getAuctionId() { return auctionId; }
-    public User getSeller() { return seller; }
-    public String getTitle() { return title; }
-    public String getImageUrl() { return imageUrl; }
-    public String getDescription() { return description; }
-    public Long getStartPrice() { return startPrice; }
-    public Long getCurrentPrice() { return currentPrice; }
-    public User getLastBidder() { return lastBidder; }
-    public Integer getBidUnit() { return bidUnit; }
-    public AuctionStatus getStatus() { return status; }
-    public LocalDateTime getStartedAt() { return startedAt; }
-    public LocalDateTime getEndedAt() { return endedAt; }
-    public Long getVersion() { return version; }
-    public LocalDateTime getDeletedAt() { return deletedAt; }
-
+    // 비즈니스 로직
     public void placeBid(User bidder, Long bidPrice) {
         this.lastBidder = bidder;
         this.currentPrice = bidPrice;
+    }
+
+    public void withdraw() {
+        this.deletedAt = LocalDateTime.now();
+        this.status = AuctionStatus.CANCELED;
+    }
+
+    public void update(String title, String description, String imageUrl,
+                       Long startPrice, Integer bidUnit, LocalDateTime newEndedAt) {
+        this.title = title;
+        this.description = description;
+        this.imageUrl = imageUrl;
+        this.startPrice = startPrice;
+        this.currentPrice = startPrice; // 시작가가 바뀌면 현재가도 초기화
+        this.bidUnit = bidUnit;
+        this.endedAt = newEndedAt;
+    }
+
+    public void extendEndTime(long minutes) {
+        this.endedAt = this.endedAt.plusMinutes(minutes);
     }
 
     public void markWon() { this.status = AuctionStatus.WON; }
     public void markUnsold() { this.status = AuctionStatus.UNSOLD; }
     public void cancel() { this.status = AuctionStatus.CANCELED; }
     public void softDelete(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
+
+    public void close() {
+        // 이미 마감된 경우 상태 변경 방지
+        if (this.status != AuctionStatus.ONGOING || this.endedAt.isAfter(LocalDateTime.now())) {
+            return;
+        }
+
+        // 낙찰자 존재 여부에 따라 낙찰(WON) or 유찰(UNSOLD)
+        if (this.lastBidder != null) {
+            markWon();
+        } else {
+            markUnsold();
+        }
+    }
 }
