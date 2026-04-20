@@ -119,9 +119,7 @@ function MyBidHistoryPanel({ bids }: { bids: MyBidResponse[] }) {
             className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
           >
             <div className="flex flex-col gap-1">
-              <span className="text-sm font-medium">
-                {bid.isWinning ? "현재 최고 입찰" : "입찰"}
-              </span>
+              <span className="text-sm font-medium">입찰</span>
               <span className="text-xs text-muted-foreground">
                 {formatDate(bid.bidAt)}
               </span>
