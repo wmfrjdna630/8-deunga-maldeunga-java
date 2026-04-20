@@ -7,19 +7,16 @@ import { useAuthStore } from "@/lib/auth/store";
 
 export default function AuctionNewPage() {
   const router = useRouter();
-  const { isLoggedIn, hasBluecheck } = useAuthStore();
+  const { isLoggedIn } = useAuthStore();
 
   useEffect(() => {
     if (!isLoggedIn) {
       router.replace("/login");
       return;
     }
-    if (!hasBluecheck) {
-      router.replace("/profile");
-    }
-  }, [isLoggedIn, hasBluecheck, router]);
+  }, [isLoggedIn, router]);
 
-  if (!isLoggedIn || !hasBluecheck) return null;
+  if (!isLoggedIn) return null;
 
   return (
     <div className="max-w-2xl mx-auto flex flex-col gap-6">
