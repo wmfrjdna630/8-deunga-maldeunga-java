@@ -134,6 +134,8 @@ public class OrderService {
         return new OrderResponse(
                 order.getOrderId(),
                 order.getAuction().getAuctionId(),
+                order.getAuction().getTitle(),
+                order.getAuction().getImageUrl(),
                 order.getBidder().getUserId(),
                 order.getSeller().getUserId(),
                 order.getFinalPrice(),
