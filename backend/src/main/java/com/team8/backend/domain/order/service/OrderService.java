@@ -115,7 +115,7 @@ public class OrderService {
 
         // 조회된 엔티티 리스트를 스트림을 통해 응답용 DTO 리스트로 변환
         return orders.stream()
-                .map(OrderResponse::from)
+                .map(this::toOrderResponse)
                 .toList();
     }
 
@@ -128,5 +128,23 @@ public class OrderService {
             case ONGOING -> ONGOING_STATUSES;
             case COMPLETED -> COMPLETED_STATUSES;
         };
+    }
+
+    private OrderResponse toOrderResponse(Order order) {
+        return new OrderResponse(
+                order.getOrderId(),
+                order.getAuction().getAuctionId(),
+                order.getBidder().getUserId(),
+                order.getSeller().getUserId(),
+                order.getFinalPrice(),
+                order.getStatus(),
+                order.getShippingAddress(),
+                order.getTrackingNumber(),
+                order.getCreatedAt(),
+                order.getPaidAt(),
+                order.getPaymentDeadline(),
+                order.getDeliveryDeadline(),
+                order.getVersion()
+        );
     }
 }

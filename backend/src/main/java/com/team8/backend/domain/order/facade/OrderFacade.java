@@ -29,7 +29,7 @@ public class OrderFacade {
     public OrderResponse getOrder(Long orderId, Long userId) {
         Order order = orderService.getOrderOrThrow(orderId);
         orderParticipantAuthorityValidator.validate(order,userId);
-        return OrderResponse.from(order);
+        return toOrderResponse(order);
     }
     
     // [구매자] 배송지 수정
@@ -69,5 +69,23 @@ public class OrderFacade {
 
         // [판매자] 송장 번호 등록 및 배송 시작  (PAID-> DELIVERING)
         orderService.processShipping(order, request.trackingNumber());
+    }
+
+    private OrderResponse toOrderResponse(Order order) {
+        return new OrderResponse(
+                order.getOrderId(),
+                order.getAuction().getAuctionId(),
+                order.getBidder().getUserId(),
+                order.getSeller().getUserId(),
+                order.getFinalPrice(),
+                order.getStatus(),
+                order.getShippingAddress(),
+                order.getTrackingNumber(),
+                order.getCreatedAt(),
+                order.getPaidAt(),
+                order.getPaymentDeadline(),
+                order.getDeliveryDeadline(),
+                order.getVersion()
+        );
     }
 }

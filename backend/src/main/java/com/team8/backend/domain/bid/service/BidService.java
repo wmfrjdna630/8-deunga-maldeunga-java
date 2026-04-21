@@ -36,13 +36,13 @@ public class BidService {
 
     public List<MyBidResponse> getMyBids(Long userId) {
         return bidRepository.findLatestByBidderUserId(userId).stream()
-                .map(MyBidResponse::from)
+                .map(bid -> toMyBidResponse(bid, bid.getAuction()))
                 .toList();
     }
 
     public List<MyBidResponse> getMyBidHistory(Long userId, Long auctionId) {
         return bidRepository.findAllByBidderUserIdAndAuctionIdOrderByBidedAtDesc(userId, auctionId).stream()
-                .map(MyBidResponse::from)
+                .map(bid -> toMyBidResponse(bid, bid.getAuction()))
                 .toList();
     }
 
@@ -127,5 +127,25 @@ public class BidService {
 
 
 
+    }
+
+    private MyBidResponse toMyBidResponse(Bid bid, Auction auction) {
+        User seller = auction.getSeller();
+        User lastBidder = auction.getLastBidder();
+
+        return new MyBidResponse(
+                bid.getBidId(),
+                auction.getAuctionId(),
+                auction.getTitle(),
+                auction.getImageUrl(),
+                bid.getBidPrice(),
+                auction.getCurrentPrice(),
+                auction.getStatus(),
+                seller.getUserId(),
+                seller.getNickname(),
+                bid.getBidedAt(),
+                auction.getEndedAt(),
+                lastBidder != null ? lastBidder.getUserId() : null
+        );
     }
 }
