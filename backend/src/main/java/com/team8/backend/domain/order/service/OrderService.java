@@ -115,7 +115,7 @@ public class OrderService {
 
         // 조회된 엔티티 리스트를 스트림을 통해 응답용 DTO 리스트로 변환
         return orders.stream()
-                .map(order -> toOrderResponse(order, order.getAuction(), order.getBidder(), order.getSeller()))
+                .map(this::toOrderResponse)
                 .toList();
     }
 
@@ -130,7 +130,11 @@ public class OrderService {
         };
     }
 
-    private OrderResponse toOrderResponse(Order order, Auction auction, User bidder, User seller) {
+    public OrderResponse toOrderResponse(Order order) {
+        Auction auction = order.getAuction();
+        User bidder = order.getBidder();
+        User seller = order.getSeller();
+
         return new OrderResponse(
                 order.getOrderId(),
                 auction.getAuctionId(),
