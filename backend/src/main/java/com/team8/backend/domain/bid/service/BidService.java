@@ -86,7 +86,8 @@ public class BidService {
                         bid.getAuction().getAuctionId(),
                         bid.getBidPrice(),
                         bid.getBidder().getUserId(),
-                        bid.getBidedAt().toString()
+                        bid.getBidedAt().toString(),
+                        bidder.getNickname()
                 )
         );
 
