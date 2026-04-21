@@ -14,7 +14,7 @@ export async function getAuctions(
   sort = "startedAt,desc",
   minPrice?: number,
   maxPrice?: number,
-  bluecheckOnly?: boolean,
+  statuses?: string[],
 ): Promise<Page<AuctionResponse>> {
   const params = new URLSearchParams({
     page: String(page),
@@ -25,7 +25,9 @@ export async function getAuctions(
   if (keyword) params.set("keyword", keyword);
   if (minPrice !== undefined) params.set("minPrice", String(minPrice));
   if (maxPrice !== undefined) params.set("maxPrice", String(maxPrice));
-  if (bluecheckOnly) params.set("bluecheckOnly", "true");
+  if (statuses && statuses.length > 0) {
+    statuses.forEach((s) => params.append("statuses", s));
+  }
 
   const res = await apiFetch.get<ApiResponse<Page<AuctionResponse>>>(
     `/api/auctions?${params.toString()}`,
@@ -172,11 +174,11 @@ export async function deleteAuction(auctionId: number): Promise<void> {
  * 경매 상품 수정 (PATCH)
  */
 export async function updateAuction(
-  auctionId: number, 
+  auctionId: number,
   data: Partial<AuctionFormValues>
 ): Promise<AuctionResponse> {
   const formData = new FormData();
-  
+
   // 1. 수정 데이터 구성 (Partial 타입이므로 값이 있는 경우만 보냄)
   const requestDto: any = {
     title: data.title,

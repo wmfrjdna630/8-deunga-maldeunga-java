@@ -7,6 +7,8 @@ import java.time.LocalDateTime;
 public record OrderResponse(
         Long orderId,
         Long auctionId,
+        String auctionTitle,
+        String auctionImageUrl,
         Long bidderId,
         Long sellerId,
         Long finalPrice,

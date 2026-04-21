@@ -10,6 +10,7 @@ import com.team8.backend.domain.auction.repository.AuctionSpecification;
 import org.springframework.data.jpa.domain.Specification;
 import com.team8.backend.domain.order.service.OrderService;
 import com.team8.backend.domain.user.entity.User;
+import com.team8.backend.domain.user.entity.UserPermission;
 import com.team8.backend.domain.user.repository.UserRepository;
 import com.team8.backend.global.exception.CustomException;
 import com.team8.backend.global.exception.ErrorCode;
@@ -39,8 +40,17 @@ public class AuctionService {
      * 비인증 사용자도 접근 가능한 비즈니스 로직
      */
     public Page<AuctionResponse> getAuctions(
-            Pageable pageable, String keyword, Long minPrice, Long maxPrice, Boolean bluecheckOnly) {
+            Pageable pageable, String keyword, Long minPrice, Long maxPrice, List<AuctionStatus> statuses) {
         Specification<Auction> spec = AuctionSpecification.notDeleted();
+
+        List<AuctionStatus> allowedStatuses = (statuses == null || statuses.isEmpty())
+                ? List.of(AuctionStatus.ONGOING)
+                : statuses.stream().filter(s -> s != AuctionStatus.CANCELED).toList();
+        if (allowedStatuses.isEmpty()) {
+            allowedStatuses = List.of(AuctionStatus.ONGOING);
+        }
+        spec = spec.and(AuctionSpecification.statusIn(allowedStatuses));
+
         if (keyword != null && !keyword.isBlank()) {
             spec = spec.and(AuctionSpecification.titleContains(keyword));
         }
@@ -49,9 +59,6 @@ public class AuctionService {
         }
         if (maxPrice != null) {
             spec = spec.and(AuctionSpecification.maxPrice(maxPrice));
-        }
-        if (Boolean.TRUE.equals(bluecheckOnly)) {
-            spec = spec.and(AuctionSpecification.bluecheckOnly());
         }
         return auctionRepository.findAll(spec, pageable).map(AuctionResponse::from);
     }
@@ -87,6 +94,13 @@ public class AuctionService {
      */
     @Transactional
     public AuctionResponse createAuction(Long userId, AuctionCreateRequest request, org.springframework.web.multipart.MultipartFile image) throws java.io.IOException {
+        User seller = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+
+        if (!seller.hasPermission(UserPermission.SELLER)) {
+            throw new CustomException(ErrorCode.ACCESS_DENIED);
+        }
+
         // 1. 등록 시 이미지는 필수
         if (image == null || image.isEmpty()) {
             throw new CustomException(ErrorCode.IMAGE_REQUIRED);
@@ -94,9 +108,6 @@ public class AuctionService {
 
         // 2. 파일 저장 및 URL 반환
         String savedImageUrl = fileService.saveFile(image);
-
-        User seller = userRepository.findById(userId)
-                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
         LocalDateTime start = request.startedAt().truncatedTo(ChronoUnit.SECONDS);
         LocalDateTime end = request.endedAt().truncatedTo(ChronoUnit.SECONDS);
