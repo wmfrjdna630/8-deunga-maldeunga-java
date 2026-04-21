@@ -76,6 +76,7 @@ export default function AuctionDetailPage({ params }: AuctionDetailPageProps) {
     // ✅ WS 실시간 반영
     useAuctionSocket({
         auctionId: id, //현재보고있는 경매 id, 해당 경매채널에 구독
+        enabled:auction?.status==="ONGOING",
         onMessage: (rawBid) => { //서버에서 데이터가 들어오면 실행
             const bid = normalizeBid(rawBid); //데이터 정규화
 
