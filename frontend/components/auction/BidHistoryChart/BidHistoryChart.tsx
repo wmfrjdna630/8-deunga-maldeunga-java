@@ -11,7 +11,7 @@ interface BidHistoryChartProps {
 export function BidHistoryChart({ bids, meId }: BidHistoryChartProps) {
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // 자동 스크롤
+    // 자동 스크롤 (최하단 유지)
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
@@ -40,22 +40,25 @@ export function BidHistoryChart({ bids, meId }: BidHistoryChartProps) {
 
                     return (
                         <div
-                            key={`${bid.bidderId}-${bid.bidedAt}-${index}`} // ✅ 안정성 확보
-                            className={`flex justify-between text-sm border-b pb-1 px-2 py-1 rounded
-                ${isMine ? "bg-yellow-100" : ""}
-              `}
+                            key={`${bid.bidderId}-${bid.bidedAt}-${index}`}
+                            className={`flex justify-between text-sm border-b px-2 py-1 rounded ${
+                                isMine ? "bg-yellow-100" : ""
+                            }`}
                         >
+                            {/* 왼쪽: 사용자 + 시간 */}
                             <div className="flex flex-col">
                 <span className="text-xs text-gray-500">
                   {new Date(bid.bidedAt).toLocaleTimeString()}
                 </span>
 
                                 <span>
-                  {bid.bidderId}
+                                    {bid.nickname}
+                  {/*{bid.bidderId}*/}
                                     {isMine && " (나)"}
                 </span>
                             </div>
 
+                            {/* 오른쪽: 가격 */}
                             <span
                                 className={`font-semibold ${
                                     isMine
