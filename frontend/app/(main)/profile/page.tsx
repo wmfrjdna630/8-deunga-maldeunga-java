@@ -108,7 +108,7 @@ function HistoryListItem({ item }: { item: HistoryItem }) {
 
   return (
     <AuctionHistoryLink
-      href={`/profile/auctions/${item.auction.auctionId}`}
+      href={`/auctions/${item.auction.auctionId}`}
       title={item.auction.title}
       imageUrl={item.auction.imageUrl}
       status={item.auction.status}
