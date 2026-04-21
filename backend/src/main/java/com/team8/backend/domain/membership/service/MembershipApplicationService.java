@@ -31,7 +31,7 @@ public class MembershipApplicationService {
     @PreAuthorize("hasRole('ADMIN')")
     public List<MembershipApplicationSummaryResponse> getApplications(CustomUserDetails userDetails) {
         return membershipApplicationRepository.findAllByOrderByRequestedAtDesc().stream()
-                .map(this::toSummaryResponse)
+                .map(application -> toSummaryResponse(application, application.getUser()))
                 .toList();
     }
 
@@ -77,12 +77,10 @@ public class MembershipApplicationService {
             throw new CustomException(ErrorCode.INVALID_REQUEST);
         }
 
-        return toSummaryResponse(application);
+        return toSummaryResponse(application, application.getUser());
     }
 
-    private MembershipApplicationSummaryResponse toSummaryResponse(MembershipApplication application) {
-        User user = application.getUser();
-
+    private MembershipApplicationSummaryResponse toSummaryResponse(MembershipApplication application, User user) {
         return new MembershipApplicationSummaryResponse(
                 application.getId(),
                 user.getUserId(),

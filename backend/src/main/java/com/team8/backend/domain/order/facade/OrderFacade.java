@@ -3,12 +3,14 @@ package com.team8.backend.domain.order.facade;
 import com.team8.backend.domain.order.dto.request.OrderAddressRequest;
 import com.team8.backend.domain.order.dto.request.OrderTrackingRequest;
 import com.team8.backend.domain.order.dto.response.OrderResponse;
+import com.team8.backend.domain.auction.entity.Auction;
 import com.team8.backend.domain.order.entity.Order;
 import com.team8.backend.domain.order.service.OrderService;
 import com.team8.backend.domain.order.validator.OrderPaymentValidator;
 import com.team8.backend.domain.order.validator.OrderShippingValidator;
 import com.team8.backend.domain.order.validator.authority.BuyerAuthorityValidator;
 import com.team8.backend.domain.order.validator.authority.OrderParticipantAuthorityValidator;
+import com.team8.backend.domain.user.entity.User;
 import com.team8.backend.domain.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -29,7 +31,7 @@ public class OrderFacade {
     public OrderResponse getOrder(Long orderId, Long userId) {
         Order order = orderService.getOrderOrThrow(orderId);
         orderParticipantAuthorityValidator.validate(order,userId);
-        return toOrderResponse(order);
+        return toOrderResponse(order, order.getAuction(), order.getBidder(), order.getSeller());
     }
     
     // [구매자] 배송지 수정
@@ -71,14 +73,14 @@ public class OrderFacade {
         orderService.processShipping(order, request.trackingNumber());
     }
 
-    private OrderResponse toOrderResponse(Order order) {
+    private OrderResponse toOrderResponse(Order order, Auction auction, User bidder, User seller) {
         return new OrderResponse(
                 order.getOrderId(),
-                order.getAuction().getAuctionId(),
-                order.getAuction().getTitle(),
-                order.getAuction().getImageUrl(),
-                order.getBidder().getUserId(),
-                order.getSeller().getUserId(),
+                auction.getAuctionId(),
+                auction.getTitle(),
+                auction.getImageUrl(),
+                bidder.getUserId(),
+                seller.getUserId(),
                 order.getFinalPrice(),
                 order.getStatus(),
                 order.getShippingAddress(),
