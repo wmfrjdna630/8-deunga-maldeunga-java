@@ -83,6 +83,7 @@ public class BidService {
         }
 
         log.info("[BidService] 이벤트발행시작");
+
         // 🔥 이벤트 발행
         eventPublisher.publishEvent(
 

@@ -11,6 +11,9 @@ spring:
 websocket:
   max-connections-per-ip: 3
 
+realtime:
+  type: SSE
+
 custom:
   jwt:
     expireSeconds: ${JWT_EXPRIRE_SECONDS:1800}

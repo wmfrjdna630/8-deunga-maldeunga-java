@@ -42,8 +42,8 @@ class BidEventListenerSpringTest {
 
     @Test
     @DisplayName("BidEvent 수신 → 올바른 destination으로 WebSocket 메시지 전송")
-    void handleBidEvent_sendsToCorrectDestination() {
-        bidEventListener.handleBidEvent(sampleEvent);
+    void handleBidEvent_WithWS_sendsToCorrectDestination() {
+        bidEventListener.handleBidEventWithWS(sampleEvent);
 
         ArgumentCaptor<String> destCaptor = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<BidEvent> payloadCaptor = ArgumentCaptor.forClass(BidEvent.class);
@@ -57,12 +57,12 @@ class BidEventListenerSpringTest {
 
     @Test
     @DisplayName("서로 다른 auctionId는 서로 다른 topic으로 전송")
-    void handleBidEvent_differentAuctionIds_differentDestinations() {
+    void handleBidEvent_WithWS_differentAuctionIds_differentDestinations() {
         BidEvent event1 = new BidEvent(10L, 2000L, 2L, LocalDateTime.now().toString(), "사용자22");
         BidEvent event2 = new BidEvent(20L, 3000L, 3L, LocalDateTime.now().toString(), "사용자22");
 
-        bidEventListener.handleBidEvent(event1);
-        bidEventListener.handleBidEvent(event2);
+        bidEventListener.handleBidEventWithWS(event1);
+        bidEventListener.handleBidEventWithWS(event2);
 
         verify(messagingTemplate).convertAndSend(eq("/topic/auction/10"), eq(event1));
         verify(messagingTemplate).convertAndSend(eq("/topic/auction/20"), eq(event2));
@@ -70,12 +70,12 @@ class BidEventListenerSpringTest {
 
     @Test
     @DisplayName("messagingTemplate 예외 발생 시 핸들러가 예외를 삼키고 정상 종료")
-    void handleBidEvent_whenSendFails_doesNotThrow() {
+    void handleBidEvent_WithWS_whenSendFails_doesNotThrow() {
         doThrow(new RuntimeException("STOMP error"))
                 .when(messagingTemplate).convertAndSend(any(String.class), any(Object.class));
 
         org.junit.jupiter.api.Assertions.assertDoesNotThrow(
-                () -> bidEventListener.handleBidEvent(sampleEvent)
+                () -> bidEventListener.handleBidEventWithWS(sampleEvent)
         );
     }
 }
