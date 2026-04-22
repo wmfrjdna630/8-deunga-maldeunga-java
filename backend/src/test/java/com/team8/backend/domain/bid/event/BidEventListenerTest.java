@@ -3,12 +3,11 @@ package com.team8.backend.domain.bid.event;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
 
@@ -17,13 +16,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
-class BidEventListenerTest {
+@SpringBootTest
+class BidEventListenerSpringTest {
 
-    @InjectMocks
+    // 실제 빈으로 주입 (스프링이 관리하는 BidEventListener)
+    @Autowired
     private BidEventListener bidEventListener;
 
-    @Mock
+    // SimpMessagingTemplate만 Mock으로 교체 (실제 WebSocket 브로커 불필요)
+    @MockitoBean
     private SimpMessagingTemplate messagingTemplate;
 
     private BidEvent sampleEvent;
@@ -57,8 +58,8 @@ class BidEventListenerTest {
     @Test
     @DisplayName("서로 다른 auctionId는 서로 다른 topic으로 전송")
     void handleBidEvent_differentAuctionIds_differentDestinations() {
-        BidEvent event1 = new BidEvent(10L, 2000L, 2L, LocalDateTime.now().toString(),"사용자22");
-        BidEvent event2 = new BidEvent(20L, 3000L, 3L, LocalDateTime.now().toString(),"사용자22");
+        BidEvent event1 = new BidEvent(10L, 2000L, 2L, LocalDateTime.now().toString(), "사용자22");
+        BidEvent event2 = new BidEvent(20L, 3000L, 3L, LocalDateTime.now().toString(), "사용자22");
 
         bidEventListener.handleBidEvent(event1);
         bidEventListener.handleBidEvent(event2);
@@ -73,7 +74,6 @@ class BidEventListenerTest {
         doThrow(new RuntimeException("STOMP error"))
                 .when(messagingTemplate).convertAndSend(any(String.class), any(Object.class));
 
-        // 예외가 바깥으로 전파되지 않아야 함
         org.junit.jupiter.api.Assertions.assertDoesNotThrow(
                 () -> bidEventListener.handleBidEvent(sampleEvent)
         );

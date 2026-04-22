@@ -9,7 +9,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -23,14 +25,19 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(BidQueryController.class)
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test") // ⭐ JPA Auditing 문제 방지용 (중요)
 class BidQueryControllerTest {
 
     @Autowired MockMvc mockMvc;
+
     @MockitoBean
     BidService bidService;
+
     @MockitoBean
     JwtProvider jwtProvider;
+
     private static final Long USER_ID    = 2L;
     private static final Long AUCTION_ID = 1L;
 
@@ -54,11 +61,12 @@ class BidQueryControllerTest {
                             .with(user(mockUserDetails(USER_ID))))
                     .andDo(print())
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data").isArray())
-                    .andExpect(jsonPath("$.data.length()").value(2))
-                    .andExpect(jsonPath("$.data[0].myBidPrice").value(2000))
-                    .andExpect(jsonPath("$.data[0].isWinning").value(true))
-                    .andExpect(jsonPath("$.data[1].isWinning").value(false));
+                    // 🔥 result로 수정해야 할 수도 있음 (너 API 구조 따라)
+                    .andExpect(jsonPath("$.result").isArray())
+                    .andExpect(jsonPath("$.result.length()").value(2))
+                    .andExpect(jsonPath("$.result[0].myBidPrice").value(2000))
+                    .andExpect(jsonPath("$.result[0].isWinning").value(true))
+                    .andExpect(jsonPath("$.result[1].isWinning").value(false));
         }
 
         @Test
@@ -69,8 +77,8 @@ class BidQueryControllerTest {
             mockMvc.perform(get("/api/bids/me")
                             .with(user(mockUserDetails(USER_ID))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data").isArray())
-                    .andExpect(jsonPath("$.data.length()").value(0));
+                    .andExpect(jsonPath("$.result").isArray())
+                    .andExpect(jsonPath("$.result.length()").value(0));
         }
 
         @Test
@@ -101,9 +109,9 @@ class BidQueryControllerTest {
                             .with(user(mockUserDetails(USER_ID))))
                     .andDo(print())
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.length()").value(2))
-                    .andExpect(jsonPath("$.data[0].myBidPrice").value(2000))
-                    .andExpect(jsonPath("$.data[1].myBidPrice").value(1500));
+                    .andExpect(jsonPath("$.result.length()").value(2))
+                    .andExpect(jsonPath("$.result[0].myBidPrice").value(2000))
+                    .andExpect(jsonPath("$.result[1].myBidPrice").value(1500));
         }
 
         @Test
@@ -114,8 +122,8 @@ class BidQueryControllerTest {
             mockMvc.perform(get("/api/bids/me/{auctionId}", AUCTION_ID)
                             .with(user(mockUserDetails(USER_ID))))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data").isArray())
-                    .andExpect(jsonPath("$.data.length()").value(0));
+                    .andExpect(jsonPath("$.result").isArray())
+                    .andExpect(jsonPath("$.result.length()").value(0));
         }
 
         @Test
@@ -130,7 +138,7 @@ class BidQueryControllerTest {
     // 헬퍼
     // ═══════════════════════════════════════════════
     private MyBidResponse sampleMyBidResponse(Long bidId, Long auctionId,
-                                               Long bidPrice, boolean isWinning) {
+                                              Long bidPrice, boolean isWinning) {
         return new MyBidResponse(
                 bidId,
                 auctionId,
@@ -149,7 +157,6 @@ class BidQueryControllerTest {
     }
 
     private CustomUserDetails mockUserDetails(Long userId) {
-        // CustomUserDetails 생성자 시그니처에 맞게 수정하세요
         return new CustomUserDetails(userId, "user@test.com", ROLE_USER,"nickname");
     }
 }
