@@ -32,7 +32,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
-class BidServiceSpringTest {
+class BidServiceTest {
 
     // 실제 스프링 빈으로 주입
     @Autowired
@@ -104,6 +104,56 @@ class BidServiceSpringTest {
                     .isInstanceOf(CustomException.class)
                     .extracting(e -> ((CustomException) e).getErrorCode())
                     .isEqualTo(ErrorCode.AUCTION_NOT_FOUND);
+        }
+
+        @Test
+        @DisplayName("삭제된 경매 입찰 -> AUCTION_NOT_FOUND 예외")
+        void bidToWithDrawAuction() {
+            given(auctionRepository.findById(AUCTION_ID)).willReturn(Optional.of(auction));
+            given(auction.getStatus()).willReturn(AuctionStatus.CANCELED);
+            given(auction.getDeletedAt()).willReturn(LocalDateTime.now());
+
+            assertThatThrownBy(() ->
+                    bidService.createBid(USER_ID,
+                            new BidRequest(auction.getAuctionId(), 11_000L))
+            )
+                    .isInstanceOf(CustomException.class)
+                    .extracting(e -> ((CustomException) e).getErrorCode())
+                    .isEqualTo(ErrorCode.AUCTION_NOT_FOUND);
+        }
+
+        @Test
+        @DisplayName("유찰된 경매 입찰 -> INVALID_AUCTION_STATE 예외")
+        void bidToUnsoldAuction() {
+            given(auctionRepository.findByAuctionIdAndDeletedAtIsNull(AUCTION_ID))
+                    .willReturn(Optional.of(auction));
+            given(auction.getStatus()).willReturn(AuctionStatus.UNSOLD);
+            given(userRepository.getReferenceById(USER_ID)).willReturn(bidder);
+
+            assertThatThrownBy(() ->
+                    bidService.createBid(USER_ID,
+                            new BidRequest(auction.getAuctionId(), 11_000L))
+            )
+                    .isInstanceOf(CustomException.class)
+                    .extracting(e -> ((CustomException) e).getErrorCode())
+                    .isEqualTo(ErrorCode.INVALID_AUCTION_STATE);
+        }
+
+        @Test
+        @DisplayName("낙찰된 경매 입찰 -> INVALID_AUCTION_STATE 예외")
+        void bidToWonAuction() {
+            given(auctionRepository.findByAuctionIdAndDeletedAtIsNull(AUCTION_ID))
+                    .willReturn(Optional.of(auction));
+            given(auction.getStatus()).willReturn(AuctionStatus.WON);
+            given(userRepository.getReferenceById(USER_ID)).willReturn(bidder);
+
+            assertThatThrownBy(() ->
+                    bidService.createBid(USER_ID,
+                            new BidRequest(auction.getAuctionId(), 11_000L))
+            )
+                    .isInstanceOf(CustomException.class)
+                    .extracting(e -> ((CustomException) e).getErrorCode())
+                    .isEqualTo(ErrorCode.INVALID_AUCTION_STATE);
         }
 
         @Test
