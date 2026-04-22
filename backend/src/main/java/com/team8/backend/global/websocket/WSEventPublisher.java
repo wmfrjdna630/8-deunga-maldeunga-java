@@ -8,7 +8,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class EventPublisher {
+public class WSEventPublisher {
+
 
     private final SimpMessagingTemplate messagingTemplate;
 

@@ -7,6 +7,4 @@ import lombok.Getter;
 @AllArgsConstructor
 public class AuctionEvent {
     private Long auctionId;
-    private Long winnerId;
-    private Long finalPrice;
 }
