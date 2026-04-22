@@ -1,7 +1,5 @@
-package com.team8.backend.webSocket;
+package com.team8.backend.domain.bid.event;
 
-import com.team8.backend.domain.bid.event.BidEvent;
-import com.team8.backend.domain.bid.event.BidEventListener;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
