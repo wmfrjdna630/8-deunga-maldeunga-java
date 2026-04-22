@@ -39,12 +39,13 @@ class BidControllerTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper()
             .registerModule(new JavaTimeModule());
-    //모킹한 객체 의도적으로 주입
+    //모킹 객체 의도적 주입
     @MockitoBean
     BidService bidService;
 
     @MockitoBean
     JwtProvider jwtProvider;
+
     private static final Long USER_ID    = 2L;
     private static final Long AUCTION_ID = 10L;
     private static final String NICKNAME = "사용자22";
@@ -65,7 +66,7 @@ class BidControllerTest {
 
             mockMvc.perform(post("/api/auctions/bids")
                             .with(csrf())
-                            .with(user(mockUserDetails(USER_ID)))
+                            .with(user(mockUserDetails()))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(req)))
                     .andDo(print())
@@ -93,7 +94,7 @@ class BidControllerTest {
 
             mockMvc.perform(post("/api/auctions/bids")
                             .with(csrf())
-                            .with(user(mockUserDetails(USER_ID)))
+                            .with(user(mockUserDetails()))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(new BidRequest(999L, 2000L))))
                     .andExpect(status().isNotFound());
@@ -107,7 +108,7 @@ class BidControllerTest {
 
             mockMvc.perform(post("/api/auctions/bids")
                             .with(csrf())
-                            .with(user(mockUserDetails(USER_ID)))
+                            .with(user(mockUserDetails()))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(new BidRequest(AUCTION_ID, 100L))))
                     .andExpect(status().isBadRequest());
@@ -121,7 +122,7 @@ class BidControllerTest {
 
             mockMvc.perform(post("/api/auctions/bids")
                             .with(csrf())
-                            .with(user(mockUserDetails(USER_ID)))
+                            .with(user(mockUserDetails()))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(new BidRequest(AUCTION_ID, 2000L))))
                     .andExpect(status().isBadRequest());
@@ -135,7 +136,7 @@ class BidControllerTest {
 
             mockMvc.perform(post("/api/auctions/bids")
                             .with(csrf())
-                            .with(user(mockUserDetails(USER_ID)))
+                            .with(user(mockUserDetails()))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(new BidRequest(AUCTION_ID, 2000L))))
                     .andExpect(status().isBadRequest());
@@ -159,7 +160,7 @@ class BidControllerTest {
             given(bidService.getAuctionBids(AUCTION_ID)).willReturn(bids);
 
             mockMvc.perform(get("/api/auctions/{auctionId}/bids", AUCTION_ID)
-                            .with(user(mockUserDetails(USER_ID))))
+                            .with(user(mockUserDetails())))
                     .andDo(print())
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data").isArray())
@@ -174,7 +175,7 @@ class BidControllerTest {
             given(bidService.getAuctionBids(AUCTION_ID)).willReturn(List.of());
 
             mockMvc.perform(get("/api/auctions/{auctionId}/bids", AUCTION_ID)
-                            .with(user(mockUserDetails(USER_ID))))
+                            .with(user(mockUserDetails())))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data").isArray())
                     .andExpect(jsonPath("$.data.length()").value(0));
@@ -193,8 +194,8 @@ class BidControllerTest {
     // ═══════════════════════════════════════════════
     // 헬퍼
     // ═══════════════════════════════════════════════
-    private CustomUserDetails mockUserDetails(Long userId) {
+    private CustomUserDetails mockUserDetails() {
         // CustomUserDetails 생성자 시그니처에 맞게 수정하세요
-        return new CustomUserDetails(userId, "user@test.com", ROLE_USER,"nickname");
+        return new CustomUserDetails(BidControllerTest.USER_ID, "user@test.com", ROLE_USER,"nickname");
     }
 }
