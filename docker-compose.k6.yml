@@ -7,10 +7,11 @@ services:
       MYSQL_USER: k6user
       MYSQL_PASSWORD: k6pass
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q 'UP'"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 180s
 
   backend:
     build: ./backend
@@ -29,7 +30,7 @@ services:
       resources:
         limits:
           cpus: "1.0"
-          memory: 512M
+          memory: 1G
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
       interval: 10s
