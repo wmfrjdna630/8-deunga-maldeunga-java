@@ -7,7 +7,7 @@ services:
       MYSQL_USER: k6user
       MYSQL_PASSWORD: k6pass
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q 'UP'"]
       interval: 5s
       timeout: 5s
       retries: 10
